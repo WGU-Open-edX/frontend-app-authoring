@@ -315,7 +315,7 @@ describe('<ConfigureModal /> for XBlock', () => {
   });
 
   it('explains how to enable restrictions when the course has no groups to restrict by', () => {
-    const { getByText, queryByTestId } = renderXBlockComponent({
+    const { getByText, getByTestId, queryByTestId } = renderXBlockComponent({
       currentItemData: {
         ...currentXBlockMock,
         userPartitionInfo: { selectablePartitions: [], selectedPartitionIndex: -1, selectedGroupsLabel: '' },
@@ -324,11 +324,13 @@ describe('<ConfigureModal /> for XBlock', () => {
     expect(getByText(messages.accessNotRestrictedTitle.defaultMessage)).toBeInTheDocument();
     expect(getByText(messages.componentAccessNotRestrictedDescription.defaultMessage)).toBeInTheDocument();
     expect(queryByTestId('group-type-select')).not.toBeInTheDocument();
+    expect(getByTestId('configure-save-button')).toBeDisabled();
   });
 
   it('does not show the not-restricted message when groups are available', () => {
-    const { queryByText } = renderXBlockComponent();
+    const { queryByText, getByTestId } = renderXBlockComponent();
     expect(queryByText(messages.accessNotRestrictedTitle.defaultMessage)).not.toBeInTheDocument();
+    expect(getByTestId('configure-save-button')).toBeEnabled();
   });
 });
 
@@ -346,7 +348,7 @@ describe('<ConfigureModal /> for Unit with no groups to restrict by', () => {
   });
 
   it('shows the unit-specific not-restricted message', () => {
-    const { getByText } = renderUnitComponent({
+    const { getByText, getByTestId } = renderUnitComponent({
       currentItemData: {
         ...currentUnitMock,
         userPartitionInfo: { selectablePartitions: [], selectedPartitionIndex: -1, selectedGroupsLabel: '' },
@@ -354,6 +356,8 @@ describe('<ConfigureModal /> for Unit with no groups to restrict by', () => {
     });
     expect(getByText(messages.accessNotRestrictedTitle.defaultMessage)).toBeInTheDocument();
     expect(getByText(messages.unitAccessNotRestrictedDescription.defaultMessage)).toBeInTheDocument();
+    // Units still have visibility and discussion settings to save.
+    expect(getByTestId('configure-save-button')).toBeEnabled();
   });
 });
 
